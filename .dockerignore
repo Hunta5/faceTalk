@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.Python
+venv/
+.git/
+.vscode/
+*.log
+my_voice.m4a
+convert_audio.py
+DockerfileABC

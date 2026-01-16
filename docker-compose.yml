@@ -1,0 +1,53 @@
+version: '3.8'
+
+services:
+  talking-face:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: talking-face-service
+    
+    ports:
+      - "7860:7860"   # Gradio Web UI
+      - "11434:11434" # Ollama API
+    
+    volumes:
+      # 持久化数据（避免容器重启丢失）
+      - ./data:/app/data
+      - ./models:/app/models
+      - ./results:/app/results
+      
+      # 可选：挂载源码（方便开发时修改）
+      # - ./app.py:/app/app.py
+      # - ./services:/app/services
+    
+    environment:
+      - LANGUAGE=ko                    # 或 zh-CN
+      - OLLAMA_HOST=0.0.0.0
+      - GRADIO_SERVER_NAME=0.0.0.0
+      
+    # GPU 支持
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+    
+    # 如果没有 GPU，注释掉上面的 deploy 部分，使用 CPU
+    # runtime: nvidia  # 老版本 Docker 的 GPU 支持方式
+    
+    # 健康检查
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:7860"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+    
+    # 重启策略
+    restart: unless-stopped
+    
+    # 网络模式（可选）
+    network_mode: bridge
